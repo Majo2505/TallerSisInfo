@@ -76,6 +76,20 @@ public sealed class AdministradoresTests
     public void Describe_los_cambios_de_lugares(string accion, string? antes, string? despues, string esperado)
         => Assert.Equal(esperado, ReglasActividadAdmin.DesdeHistorial(Cambio("LUGAR", 9, accion, antes, despues, accion == "DELETE" ? null : "Cafetería")).Descripcion);
 
+    [Theory]
+    [InlineData("CREATE", null, """{"nombre":"Estudio","activa":true}""", "Creó la categoría «Estudio»")]
+    [InlineData("UPDATE", """{"nombre":"Estudio"}""", """{"nombre":"Lectura"}""", "Editó la categoría «Estudio»")]
+    [InlineData("UPDATE", """{"activa":true}""", """{"activa":false}""", "Desactivó la categoría «Estudio»")]
+    [InlineData("UPDATE", """{"activa":false}""", """{"activa":true}""", "Reactivó la categoría «Estudio»")]
+    public void Describe_los_cambios_de_categorias_con_su_nombre(string accion, string? antes, string? despues, string esperado)
+    {
+        var movimiento = ReglasActividadAdmin.DesdeHistorial(Cambio("CATEGORIA", 7, accion, antes, despues, "Estudio"));
+
+        Assert.Equal(esperado, movimiento.Descripcion);
+        Assert.Equal(ReglasActividadAdmin.TipoCategoria, movimiento.Tipo);
+        Assert.Equal(7, movimiento.ObjetoId);
+    }
+
     [Fact]
     public void Describe_las_cuentas_de_administracion()
     {
