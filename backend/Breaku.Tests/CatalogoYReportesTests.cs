@@ -76,6 +76,18 @@ public class ReglasLugarTests
         Assert.False(candidato(new Lugar { Estado = "INACTIVO", Recomendable = true, Categoria = activa }));
         Assert.False(candidato(new Lugar { Estado = "ACTIVO", Recomendable = false, Categoria = activa }));
     }
+
+    [Fact]
+    public void Al_reactivar_la_categoria_el_lugar_vuelve_a_ser_candidato()
+    {
+        var candidato = ReglasBusquedaLugares.CandidatoRecomendable.Compile();
+        var categoria = new Categoria { Activa = false };
+        var lugar = new Lugar { Estado = "ACTIVO", Recomendable = true, Categoria = categoria };
+
+        Assert.False(candidato(lugar));
+        categoria.Activa = true;   // PATCH /api/admin/categorias/{id}/activa con activa: true
+        Assert.True(candidato(lugar));
+    }
 }
 
 /// <summary>Reportes del estudiante: qué se puede enviar.</summary>

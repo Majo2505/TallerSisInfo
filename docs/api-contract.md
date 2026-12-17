@@ -601,8 +601,8 @@ Requiere JWT con rol **`ADMIN`** (claim `role`). Con otro rol responde `403`. El
 |---|---|
 | `nombre` | De 3 a 100 caracteres, sin espacios de más; único en el catálogo |
 | `descripcion` | Opcional, hasta 500 caracteres |
-| `categoriaId` | Una de `GET /api/admin/categorias` |
-| `latitud`, `longitud` | Dentro del radio de un campus activo (el mismo radio con el que se buscan lugares viables) |
+| `categoriaId` | Una de `GET /api/admin/categorias`; al editar se conserva la categoría actual aunque esté desactivada |
+| `latitud`, `longitud` | Dentro del radio de un campus activo (el mismo radio con el que se buscan lugares viables); al editar sin cambiar la ubicación no se exige que el campus siga activo |
 | `duracionEstimadaMin` | De 1 a 240 minutos |
 | `horaApertura`, `horaCierre` | `HH:mm`, las dos o ninguna; el cierre, después de la apertura |
 | `minAPieDesdeBloqueA` | Opcional, de 0 a 60 |
@@ -616,6 +616,24 @@ Body de `POST` y `PUT`:
   "horaApertura": "08:00", "horaCierre": "20:00", "minAPieDesdeBloqueA": 3
 }
 ```
+
+### Zonas y categorías (HU39)
+
+`GET /api/admin/campus` y `GET /api/admin/categorias` siguen devolviendo **solo las activas** (formularios nuevos y recomendaciones). El panel usa estos otros endpoints, que incluyen también lo desactivado. Todos exigen JWT con rol `ADMIN` (`403` para estudiantes); responden `401` sin token y `500 ERROR_INESPERADO` ante un error inesperado.
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `GET` | `/api/admin/catalogo` | Zonas y categorías, activas y desactivadas: `zonas` y `categorias` traen `activa` y `lugares` (cuántos lugares caen en el radio de la zona o usan la categoría) para avisar antes de desactivar. `200` |
+| `POST` | `/api/admin/zonas` | Crea una zona con `{ "nombre", "latitud", "longitud", "radioMaxM" }` → `201 { "id" }`; `400 VALIDACION`, `409 NOMBRE_REPETIDO` |
+| `PUT` | `/api/admin/zonas/{id}` | Edita nombre, centro o radio con el mismo body → `204`; `400 VALIDACION`, `404 NO_ENCONTRADO`, `409 NOMBRE_REPETIDO` |
+| `PATCH` | `/api/admin/zonas/{id}/activa` | `{ "activa": false }` (o `true`) → `204`; `400 VALIDACION` si falta el campo, `404 NO_ENCONTRADO` |
+| `POST` | `/api/admin/categorias` | Crea una categoría con `{ "nombre": "Voluntariado" }` → `201 { "id" }`; `400 VALIDACION`, `409 NOMBRE_REPETIDO` |
+| `PUT` | `/api/admin/categorias/{id}` | Renombra con el mismo body → `204`; `400 VALIDACION`, `404 NO_ENCONTRADO`, `409 NOMBRE_REPETIDO` |
+| `PATCH` | `/api/admin/categorias/{id}/activa` | `{ "activa": false }` (o `true`) → `204`; `400 VALIDACION`, `404 NO_ENCONTRADO` |
+
+Reglas de la zona: `nombre` de 1 a 80 caracteres y único; `latitud` entre -90 y 90, `longitud` entre -180 y 180 y `radioMaxM` de 50 a 10000 m. Un campo vacío no es la coordenada `0`.
+
+**Desactivar no borra nada:** los lugares se conservan. La zona desactivada deja de ofrecerse como campus y la categoría desactivada deja de aparecer en formularios nuevos y en recomendaciones; ambas se pueden reactivar con el `PATCH`. Al editar un lugar que conserva su categoría o su ubicación no se exige que sigan activas, y `GET /api/admin/lugares/{id}` devuelve `categoriaNombre` para mostrar la categoría actual aunque esté desactivada. Cada alta, edición y cambio de estado queda en `historial_cambio` como `ZONA` o `CATEGORIA` y se ve en «Quién hizo qué» (`GET /api/admin/actividad`). Los bodies y respuestas completos están en [`docs/api/openapi.yaml`](api/openapi.yaml).
 
 ## 6b-bis. Cambiar la contraseña desde el perfil
 

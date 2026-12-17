@@ -83,8 +83,9 @@ public sealed class AdministradoresRepository : IAdministradoresRepository
                          WHEN 'LUGAR'   THEN (SELECT l.nombre FROM lugar l WHERE l.id = h.entidad_id)
                          WHEN 'EVENTO'  THEN (SELECT e.titulo FROM evento e WHERE e.id = h.entidad_id)
                          WHEN 'USUARIO' THEN (SELECT x.nombre FROM usuario x WHERE x.id = h.entidad_id)
-                         WHEN 'ZONA'    THEN (SELECT z.nombre FROM zona z WHERE z.id = h.entidad_id)
-                       END AS NombreActual
+                          WHEN 'ZONA'    THEN (SELECT z.nombre FROM zona z WHERE z.id = h.entidad_id)
+                          WHEN 'CATEGORIA' THEN (SELECT c.nombre FROM categoria c WHERE c.id = h.entidad_id)
+                        END AS NombreActual
                 FROM historial_cambio h
                 JOIN usuario a ON a.id = h.usuario_id
                 WHERE a.rol = 'ADMIN' AND ({adminId} IS NULL OR h.usuario_id = {adminId})

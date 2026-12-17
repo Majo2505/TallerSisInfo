@@ -9,7 +9,7 @@ SET NAMES utf8mb4;
 
 -- Qué cambia:
 --   · categoria.activa: una categoría se puede desactivar sin borrarla, porque lugar.categoria_id no permite
---     borrar la fila y los lugares asociados tienen que conservarse. Las formularios nuevos solo ofrecen las activas.
+--     borrar la fila y los lugares asociados tienen que conservarse. Los formularios nuevos solo ofrecen las activas.
 --   · ck_hist_entidad: historial_cambio admite CATEGORIA (además de ZONA) para registrar quién creó, editó
 --     o desactivó cada zona o categoría. Se amplía, no se restringe.
 

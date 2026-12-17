@@ -16,6 +16,7 @@ public static class ReglasActividadAdmin
     public const string TipoAdministrador = "ADMINISTRADOR";
     public const string TipoCuenta = "CUENTA";
     public const string TipoCampus = "CAMPUS";
+    public const string TipoCategoria = "CATEGORIA";
     public const string TipoReporte = "REPORTE";
     public const string TipoSancion = "SANCION";
 
@@ -40,6 +41,7 @@ public static class ReglasActividadAdmin
             "EVENTO" => new(c.Fecha, c.AdminId, c.AdminNombre, TipoEvento, c.EntidadId, DescribirEvento(antes, despues, nombre)),
             "USUARIO" => DescribirUsuario(c, antes, despues, nombre),
             "ZONA" => new(c.Fecha, c.AdminId, c.AdminNombre, TipoCampus, c.EntidadId, $"Editó el campus «{nombre}»"),
+            "CATEGORIA" => DescribirCategoria(c, despues, nombre),
             _ => new(c.Fecha, c.AdminId, c.AdminNombre, c.Entidad, c.EntidadId, $"Cambió {c.Entidad.ToLowerInvariant()} #{c.EntidadId}")
         };
     }
@@ -77,6 +79,20 @@ public static class ReglasActividadAdmin
         if (Tiene(despues, "foto"))
             return Valor(despues, "foto") is null ? $"Quitó la foto del lugar «{nombre}»" : $"Cambió la foto del lugar «{nombre}»";
         return $"Editó el lugar «{nombre}»";
+    }
+
+    private static Movimiento DescribirCategoria(CambioRegistrado c, JsonElement? despues, string nombre)
+    {
+        var descripcion = c.Accion switch
+        {
+            "CREATE" => $"Creó la categoría «{nombre}»",
+            "DELETE" => $"Eliminó la categoría «{nombre}»",
+            _ when Tiene(despues, "activa") => Valor(despues, "activa") == "true"
+                ? $"Reactivó la categoría «{nombre}»"
+                : $"Desactivó la categoría «{nombre}»",
+            _ => $"Editó la categoría «{nombre}»"
+        };
+        return new(c.Fecha, c.AdminId, c.AdminNombre, TipoCategoria, c.EntidadId, descripcion);
     }
 
     private static string DescribirEvento(JsonElement? antes, JsonElement? despues, string nombre)
